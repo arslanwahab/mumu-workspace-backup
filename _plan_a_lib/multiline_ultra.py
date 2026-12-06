@@ -275,21 +275,21 @@ function queryProducts(products) {
 function launch(message) {
   S({ev: "launch_stage", detail: "begin"});
   L(dexLoader);
-  if (!replacementParamsClass) throw new Error("Plan A 需要 Billing 9.1.0 Item 级替换 API");
+  if (!replacementParamsClass) throw new Error("Billing 9.1.0 item-level replacement API required");
   var PDP = Java.use("com.android.billingclient.api.BillingFlowParams$ProductDetailsParams");
   var BFP = Java.use("com.android.billingclient.api.BillingFlowParams");
   var list = Java.use("java.util.ArrayList").$new();
   for (var i = 0; i < message.items.length; i++) {
     var item = message.items[i];
     var pd = pdMap[item.product];
-    if (!pd) throw new Error("ProductDetails 未加载：" + item.product);
+    if (!pd) throw new Error("ProductDetails not loaded: " + item.product);
     var builder = PDP.newBuilder().setProductDetails(pd);
     if (item.keep) {
       var kept = replacementParamsClass.newBuilder()
         .setOldProductId(item.product).setReplacementMode(KEEP_EXISTING).build();
       builder = builder.setSubscriptionProductReplacementParams(kept);
     } else {
-      if (!item.offerToken) throw new Error("缺少 offerToken：" + item.product);
+      if (!item.offerToken) throw new Error("Missing offerToken: " + item.product);
       builder = builder.setOfferToken(item.offerToken);
       if (item.replaceFrom) {
         var replacement = replacementParamsClass.newBuilder()
@@ -309,7 +309,7 @@ function launch(message) {
   S({ev: "launch_stage", detail: "params_built", items: message.items.length});
   var params = flow.build();
   var activity = getActivity();
-  if (!activity) { S({ev: "error", where: "launch", message: "没有可用 Activity"}); return; }
+  if (!activity) { S({ev: "error", where: "launch", message: "No available Activity"}); return; }
   L(null);
   var Handler = Java.use("android.os.Handler"), Looper = Java.use("android.os.Looper");
   var Runnable = Java.use("java.lang.Runnable");
@@ -418,7 +418,7 @@ function boot() {
               return;
             }
             if (!replacementParamsClass) {
-              S({ev: "error", where: "billingSetup", message: "未找到 Billing 9.1.0 Item 级替换 API"});
+              S({ev: "error", where: "billingSetup", message: "Billing 9.1.0 item-level replacement API not found"});
               return;
             }
             billingReady = true;
@@ -646,7 +646,7 @@ class FridaBridge:
         device.ensure_vending()
         pid = device.launch_app()
         if not pid:
-            raise StateError("Google One 进程启动失败")
+            raise StateError("Google One process failed to start")
         try:
             device.ensure_frida_server(self.frida_port)
             ensure_billing_module(device, self.billing_module, self.billing_module_source)
@@ -701,7 +701,7 @@ class FridaBridge:
         if event not in self.payloads and "error" not in self.payloads:
             waiter = self.events.setdefault(event, threading.Event())
             if not waiter.wait(self.timeout):
-                raise StateError("等待 Frida 事件超时：%s" % event)
+                raise StateError("Timed out waiting for Frida event: %s" % event)
         if "error" in self.payloads:
             error = self.payloads.pop("error")
             raise StateError("%s：%s" % (error.get("where", "Frida"), error.get("message", error)))

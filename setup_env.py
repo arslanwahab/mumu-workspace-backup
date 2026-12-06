@@ -51,22 +51,22 @@ def die(msg):
 
 
 def check_python():
-    step("检查 Python")
+    step("Checking Python")
     v = sys.version_info
     print(f"   {platform.python_version()}  ({platform.architecture()[0]})")
     if v < (3, 9):
-        die("Python 版本太低，请安装 3.10 或更高：https://www.python.org/downloads/")
-    ok("Python 可用")
+        die("Python is too old; install 3.10 or newer: https://www.python.org/downloads/")
+    ok("Python available")
 
 
 def install_frida():
-    step("安装 frida 16.5.9（注入必需）")
+    step("Installing Frida 16.5.9 (required for injection)")
     try:
         import frida
         if frida.__version__.startswith("16."):
-            ok(f"已安装 frida {frida.__version__}")
+            ok(f"Frida {frida.__version__} already installed")
             return
-        warn(f"当前是 frida {frida.__version__}，17.x 不能用，正在降级…")
+        warn(f"Frida {frida.__version__} installed; this script expects 16.x. Downgrading...")
     except Exception:
         pass
 
@@ -85,14 +85,14 @@ def install_frida():
         import importlib
         import frida
         importlib.reload(frida)
-        ok(f"frida {frida.__version__} 安装完成")
+        ok(f"Frida {frida.__version__} installed")
     except Exception as e:
-        die(f"frida 安装失败：{e}\n   手动执行：pip install frida==16.5.9")
+        die(f"Frida installation failed: {e}\n   Install manually: pip install frida==16.5.9")
 
 
 def download_platform_tools():
     dest = BASE / "platform-tools"
-    print(f"   下载 platform-tools 到 {dest}")
+    print(f"   Downloading platform-tools to {dest}")
     tmp = Path(tempfile.gettempdir()) / "platform-tools.zip"
     with urllib.request.urlopen(PLATFORM_TOOLS_URL, timeout=180) as r, open(tmp, "wb") as f:
         f.write(r.read())
@@ -101,46 +101,46 @@ def download_platform_tools():
     tmp.unlink(missing_ok=True)
     adb = dest / "adb.exe"
     if adb.exists():
-        ok(f"platform-tools 就绪：{adb}")
+        ok(f"platform-tools ready: {adb}")
         return str(adb)
-    die("platform-tools 解压后没找到 adb.exe")
+    die("adb.exe was not found after extracting platform-tools")
 
 
 def find_adb():
-    step("查找 adb")
+    step("Finding adb")
     for c in ADB_CANDIDATES:
         if not c:
             continue
         if c in ("adb", "adb.exe"):
             continue
         if Path(c).exists():
-            ok(f"使用 {c}")
+            ok(f"Using {c}")
             return c
     w = shutil.which("adb")
     if w:
-        ok(f"使用 PATH 里的 {w}")
+        ok(f"Using {w} from PATH")
         return w
-    warn("没找到 adb，开始自动下载")
+    warn("adb not found; downloading platform-tools")
     return download_platform_tools()
 
 
 def connect_emulator(adb):
-    step("连接模拟器")
+    step("Connecting to emulator")
     ports = ["16384", "7555", "16416", "21503", "62001"]
     for p in ports:
         subprocess.run([adb, "connect", f"127.0.0.1:{p}"], capture_output=True, text=True, errors="ignore")
     out = subprocess.run([adb, "devices"], capture_output=True, text=True, errors="ignore").stdout
     devices = [l.split("\t")[0] for l in out.splitlines()[1:] if "\tdevice" in l]
     if not devices:
-        warn("没有连上设备。请确认 MuMu 已启动，并在设置里开启 ADB 调试")
+        warn("No device connected. Start MuMu and enable ADB debugging in settings")
         print("   " + out.strip().replace("\n", "\n   "))
         return None
-    ok(f"已连接：{', '.join(devices)}")
+    ok(f"Connected: {', '.join(devices)}")
     return devices[0]
 
 
 def run_check(adb, serial):
-    step("运行环境自检（pro0.py --check）")
+    step("Running legacy environment check (pro0.py --check)")
     env = dict(os.environ)
     env["ADB_PATH"] = adb
     env["PYTHONIOENCODING"] = "utf-8"
@@ -152,7 +152,7 @@ def run_check(adb, serial):
 
 def main():
     print("=" * 60)
-    print("  Google Ultra / Pro 一键下单 · 环境安装")
+    print("  Google Ultra / Pro environment setup")
     print("=" * 60)
     check_python()
     install_frida()
@@ -163,12 +163,12 @@ def main():
         good = run_check(adb, serial)
         print("\n" + "=" * 60)
         if good:
-            print("  ✅ 环境就绪，可以双击「21_Pro_免费18个月_一步到位.bat」开始下单")
+            print("  Environment ready (legacy setup entry point)")
         else:
-            print("  ⚠️  自检未全绿，看上面的提示处理（多半是 Play 商店没起来）")
+            print("  Environment check failed; see the output above (pro0.py may be missing)")
         print("=" * 60)
     else:
-        print("\n装好 MuMu 并开启 ADB 调试后，再运行一次本脚本。")
+        print("\nStart MuMu, enable ADB debugging, then rerun this script.")
 
 
 if __name__ == "__main__":

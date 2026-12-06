@@ -5,6 +5,8 @@ This is an English companion to [使用说明.md](使用说明.md). The original
 ## Files
 
 - `pro_trials.py`: checks the environment, queries candidate product IDs, selects offers with a zero-priced first phase, excludes 15-month offers, sorts by trial length, and opens a combined checkout.
+- `ultra_stack.py`: optional scan of Pro trials and a **paid monthly Ultra** offer; `--checkout` explicitly requests a combined checkout after a typed confirmation. It uses the existing bridge and checks the billing response code. This is separate from the older three-stage code.
+- `查看Ultra报价.bat`: scan Ultra and Pro offers without opening checkout; `打开Ultra收银台.bat`: request checkout after reviewing the price and typing `OPEN`. If several ADB devices are connected, pass `--serial DEVICE` to either launcher from Command Prompt.
 - `只扫描_不开单.bat` (`python pro_trials.py --scan`): checks and lists available offers without opening checkout.
 - `开通Pro试用叠加.bat` (`python pro_trials.py`): runs the main workflow.
 - `00_环境自检与修复.bat` (`python pro_trials.py --env --fix`): checks the environment and installs missing Frida dependencies when necessary.
@@ -56,6 +58,8 @@ oc_sk_4ed0cf5666ad_HLnFIFFX8jBuJg_dVThaIJWMe_GzQ1Ob
 ## Interpreting the example checkout
 
 The example screenshot shows $0 due today for several parallel trial subscriptions. **Their lengths are not added together.** Each item has its own renewal date and subsequent price. The screenshot shows monthly charges increasing as individual trials expire; check the actual Google Play checkout and subscription page for the account's terms. The Chinese guide's December 2026 example is an author's claim, not a guarantee of availability or results.
+
+The optional Ultra scan is different: its `g1.ai.pro` monthly item is **paid immediately** if confirmed in Google Play. The script excludes 15- and 18-month Pro offers from the mixed checkout and refuses checkout unless exactly one paid monthly Ultra offer and at least one Pro trial are returned. A successful billing response means Play accepted the *request to display* checkout, not that any purchase succeeded. The checkout's actual price and plan description are authoritative.
 
 ## Known inconsistencies in this copy
 

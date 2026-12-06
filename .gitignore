@@ -5,3 +5,5 @@ __pycache__/
 .env.*
 _env.local.bat
 multiline-ultra-report/
+update-backups/
+*.update-tmp

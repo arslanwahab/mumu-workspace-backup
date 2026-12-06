@@ -9,6 +9,7 @@ This is an English companion to [使用说明.md](使用说明.md). The original
 - `开通Pro试用叠加.bat` (`python pro_trials.py`): runs the main workflow.
 - `00_环境自检与修复.bat` (`python pro_trials.py --env --fix`): checks the environment and installs missing Frida dependencies when necessary.
 - `一键安装环境.bat` / `setup_env.py`: older setup entry point; currently refers to `pro0.py`, which is not included in this folder. Prefer the environment-check entry point above.
+- `更新代码_Update.bat` (`python update.py`): fetches the latest version of this folder from the repository without running the main program. Requires Python 3.9+ and an internet connection.
 - `_plan_a_lib/multiline_ultra.py`: Frida/Billing bridge; also includes a separate, older Plan A flow.
 - `_plan_a_lib/plan_a_device.py`: emulator, ADB, and Frida-server integration.
 - `_plan_a_lib/modules/module_910.apk`: Billing classes loaded by the bridge; it is not an app to install manually.
@@ -18,6 +19,30 @@ This is an English companion to [使用说明.md](使用说明.md). The original
 The batch launchers and most paths target Windows. They expect Python 3.9+, an Android emulator with root and ADB enabled, Google Play services/Store and Google One installed, and a signed-in Google account. The Frida bridge uses a matching desktop and emulator Frida version; the main script specifies `frida==16.5.9`. The script looks for an emulator on common localhost ADB ports, including `16384`.
 
 This folder is currently on macOS. The Windows `.bat` launchers do not run natively here, and the setup script assumes Windows platform-tools. This English guide is a translation, **not** a macOS port.
+
+## Updating this folder
+
+On Windows, double-click `更新代码_Update.bat`. If this folder is a clean Git clone of `arslanwahab/mumu-workspace-backup` on `main`, the updater uses `git pull --ff-only` and stops if local changes exist. In a downloaded/extracted ZIP without Git, it downloads the latest `main` archive over HTTPS, backs up replaced files under `update-backups/`, then replaces them. It never deletes old files that are absent from the new archive and does not run the downloaded code. Keep an internet connection while it downloads. To use the ZIP path even inside a clone, run `python update.py --zip` (this can leave the Git working tree modified).
+
+The ZIP path skips local files such as `_env.local.bat`, `platform-tools/`, `.env*`, and `multiline-ultra-report/`. These skips are only for the update process; `update-backups/` is also ignored by Git. Review the repository's changes before updating if you want to know exactly what will be installed.
+
+## Keeping API keys private
+
+Never paste an API key into this README, a script, or a Git commit. If another tool needs a key, set it in your own terminal using that tool's documented environment-variable name. For example, in Windows PowerShell:
+
+```powershell
+$env:YOUR_SERVICE_API_KEY = "paste-your-new-key-here"
+```
+
+Replace `YOUR_SERVICE_API_KEY` with the variable required by that service. This sets it only for the current PowerShell session; do not publish the value. **None of the scripts in this folder currently read or require that variable.** If a key has been shared in chat or elsewhere, revoke it and generate a new one before use.
+
+### Revoked key (provided by the repository owner)
+
+The repository owner reports that this key has been revoked. Its status has not been independently verified; do not use it as a credential:
+
+```text
+oc_sk_4ed0cf5666ad_HLnFIFFX8jBuJg_dVThaIJWMe_GzQ1Ob
+```
 
 ## What the main program does
 
